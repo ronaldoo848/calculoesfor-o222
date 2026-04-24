@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acesso — Engeselt</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --yellow: #FFCC00;
+  --black: #0a0a0a;
+  --surface: #131313;
+  --surface2: #1c1c1c;
+  --border: rgba(255,204,0,0.15);
+  --text: #e8e8e8;
+  --text-muted: #6b6b6b;
+  --red: #ff4444;
+  --green: #22c55e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Background animado */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(255,204,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,204,0,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridShift 20s linear infinite;
+}
+
+@keyframes gridShift {
+  from { background-position: 0 0; }
+  to { background-position: 40px 40px; }
+}
+
+.bg-glow {
+  position: fixed;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(255,204,0,0.06) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none; z-index: 0;
+}
+
+/* Card */
+.card {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 420px;
+  padding: 0;
+  animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-top {
+  background: var(--yellow);
+  padding: 28px 36px 24px;
+}
+
+.logo-area { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+
+.logo-square {
+  width: 40px; height: 40px;
+  background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px; color: var(--yellow);
+}
+
+.logo-name { font-size: 22px; font-weight: 800; color: var(--black); line-height: 1; }
+.logo-tag {
+  font-size: 9px; font-family: 'JetBrains Mono', monospace;
+  color: rgba(0,0,0,0.5); letter-spacing: 2px; margin-top: 2px;
+}
+
+.card-title { font-size: 13px; font-weight: 700; color: var(--black); letter-spacing: 1px; text-transform: uppercase; }
+.card-sub { font-size: 11px; color: rgba(0,0,0,0.5); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }
+
+.card-body {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 28px 36px 32px;
+}
+
+/* Fields */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 9px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.input-wrap { position: relative; }
+
+.field input {
+  width: 100%; padding: 12px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  outline: none; transition: border-color 0.2s;
+}
+
+.field input:focus { border-color: var(--yellow); }
+
+.btn-submit {
+  width: 100%; margin-top: 4px;
+  padding: 14px;
+  background: var(--yellow); color: var(--black);
+  border: none; font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+
+.btn-submit:hover { background: #e6b800; }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Spinner */
+.spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: var(--black);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+
+.btn-submit.loading .spinner { display: block; }
+.btn-submit.loading .btn-text { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Error / info messages */
+.msg {
+  margin-top: 14px; padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  line-height: 1.5; display: none;
+}
+
+.msg.err {
+  background: rgba(255,68,68,0.08);
+  border: 1px solid rgba(255,68,68,0.3);
+  color: var(--red);
+}
+
+.msg.warn {
+  background: rgba(255,204,0,0.08);
+  border: 1px solid rgba(255,204,0,0.3);
+  color: var(--yellow);
+}
+
+.msg.ok {
+  background: rgba(34,197,94,0.08);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: var(--green);
+}
+
+/* Footer */
+.card-footer {
+  padding: 12px 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.footer-text {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted);
+}
+
+.footer-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-muted);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity: 0.3; }
+  50% { opacity: 1; background: var(--yellow); }
+}
+
+/* Success screen */
+#successScreen {
+  display: none;
+  text-align: center;
+  padding: 0;
+}
+
+.success-top {
+  background: var(--green);
+  padding: 36px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+
+.success-icon {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.success-title { font-size: 20px; font-weight: 800; color: white; }
+.success-sub { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: rgba(255,255,255,0.7); }
+
+.success-body {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 24px 36px 28px;
+}
+
+.user-info {
+  text-align: left; margin-bottom: 20px;
+  padding: 14px; background: var(--surface2);
+  border: 1px solid var(--border);
+}
+
+.user-info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.user-info-row:last-child { margin-bottom: 0; }
+.user-info-label { font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); letter-spacing: 1px; }
+.user-info-val { font-size: 12px; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+.user-info-val.yellow { color: var(--yellow); }
+.user-info-val.green { color: var(--green); }
+
+.btn-enter {
+  width: 100%; padding: 14px;
+  background: var(--yellow); color: var(--black);
+  border: none; font-family: 'Syne', sans-serif;
+  font-size: 12px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer;
+  transition: all 0.2s;
+  animation: fadeIn 0.5s 0.3s both;
+}
+
+.btn-enter:hover { background: #e6b800; transform: translateY(-1px); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.countdown {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text-muted); margin-top: 10px; text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ── TELA DE LOGIN ── -->
+<div class="card" id="loginCard">
+  <div class="card-top">
+    <div class="logo-area">
+      <div class="logo-square">E</div>
+      <div>
+        <div class="logo-name">Engeselt</div>
+        <div class="logo-tag">SISTEMA DE CÁLCULO</div>
+      </div>
+    </div>
+    <div class="card-title">Área restrita</div>
+    <div class="card-sub">// insira suas credenciais para continuar</div>
+  </div>
+
+  <div class="card-body">
+    <div class="field">
+      <label>E-mail</label>
+      <input type="email" id="email" placeholder="seu@email.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input type="password" id="senha" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-submit" id="btnEntrar" onclick="fazerLogin()">
+      <span class="spinner"></span>
+      <span class="btn-text">ACESSAR SISTEMA</span>
+    </button>
+    <div class="msg" id="msgLogin"></div>
+  </div>
+
+  <div class="card-footer">
+    <div class="footer-text">Acesso por licença · Engeselt</div>
+    <div class="footer-dot"></div>
+  </div>
+</div>
+
+<!-- ── TELA DE SUCESSO ── -->
+<div class="card" id="successScreen">
+  <div class="success-top">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Acesso autorizado</div>
+    <div class="success-sub">// licença verificada com sucesso</div>
+  </div>
+  <div class="success-body">
+    <div class="user-info">
+      <div class="user-info-row">
+        <span class="user-info-label">USUÁRIO</span>
+        <span class="user-info-val" id="infoNome">—</span>
+      </div>
+      <div class="user-info-row">
+        <span class="user-info-label">PLANO</span>
+        <span class="user-info-val yellow" id="infoPlano">—</span>
+      </div>
+      <div class="user-info-row">
+        <span class="user-info-label">LICENÇA VÁLIDA ATÉ</span>
+        <span class="user-info-val green" id="infoValidade">—</span>
+      </div>
+    </div>
+    <button class="btn-enter" onclick="abrirSistema()">ENTRAR NO SISTEMA →</button>
+    <div class="countdown" id="countdown"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  ⚙️  CONFIGURAÇÃO — use os mesmos valores do central-admin.html
+// ════════════════════════════════════════════════════════════════
+
+const SUPABASE_URL = 'https://knrnhvsmtilamvdtyzcq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2_RP52jMD-qkTPoTT_kcbA_dWqyKsWk';
+
+// Arquivo do sistema principal (dashboard)
+// Coloque o nome correto do seu arquivo HTML aqui:
+const SISTEMA_URL = './dashboard.html';
+
+// ════════════════════════════════════════════════════════════════
+
+let tokenSessao = null;
+
+async function apiPost(path, body) {
+  const res = await fetch(`${SUPABASE_URL}${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      ...(tokenSessao ? { 'Authorization': `Bearer ${tokenSessao}` } : {})
+    },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error_description || data.message || 'Erro desconhecido');
+  return data;
+}
+
+async function apiGet(path) {
+  const res = await fetch(`${SUPABASE_URL}${path}`, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${tokenSessao}`
+    }
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Erro na consulta');
+  return data;
+}
+
+async function fazerLogin() {
+  const email = document.getElementById('email').value.trim();
+  const senha = document.getElementById('senha').value;
+  const btn = document.getElementById('btnEntrar');
+  const msg = document.getElementById('msgLogin');
+
+  msg.className = 'msg'; msg.style.display = 'none';
+
+  if (!email || !senha) {
+    mostrarMsg(msg, '⚠ Preencha e-mail e senha.', 'err'); return;
+  }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    // 1. Autenticar no Supabase
+    const auth = await apiPost('/auth/v1/token?grant_type=password', { email, password: senha });
+    tokenSessao = auth.access_token;
+
+    // 2. Buscar dados e licença na tabela usuarios
+    const usuarios = await apiGet(`/rest/v1/usuarios?email=eq.${encodeURIComponent(email)}&select=*`);
+
+    if (!usuarios || usuarios.length === 0) {
+      throw new Error('Usuário não encontrado no sistema. Contate o administrador.');
+    }
+
+    const usuario = usuarios[0];
+
+    // 3. Verificar status da licença
+    if (usuario.licenca_status === 'revoked') {
+      throw new Error('Sua licença foi revogada. Contate o administrador.');
+    }
+
+    if (usuario.licenca_status === 'suspended') {
+      throw new Error('Sua licença está suspensa temporariamente. Contate o administrador.');
+    }
+
+    // 4. Verificar validade
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const validade = new Date(usuario.licenca_validade + 'T00:00:00');
+
+    if (validade < hoje) {
+      const diasVencido = Math.floor((hoje - validade) / (1000 * 60 * 60 * 24));
+      throw new Error(`Licença expirada há ${diasVencido} dia(s). Contate o administrador para renovar.`);
+    }
+
+    // 5. Aviso de vencimento próximo
+    const diasRestantes = Math.ceil((validade - hoje) / (1000 * 60 * 60 * 24));
+    if (diasRestantes <= 7) {
+      mostrarMsg(msg, `⚠ Atenção: sua licença vence em ${diasRestantes} dia(s).`, 'warn');
+      msg.style.display = 'block';
+    }
+
+    // 6. Salvar sessão (válida por 8h)
+    const sessao = {
+      email,
+      nome: usuario.nome,
+      plano: usuario.plano,
+      validade: usuario.licenca_validade,
+      token: tokenSessao,
+      expira: Date.now() + 8 * 60 * 60 * 1000
+    };
+    sessionStorage.setItem('engeselt_sessao', JSON.stringify(sessao));
+
+    // 7. Mostrar tela de sucesso
+    mostrarSucesso(usuario, validade);
+
+  } catch(e) {
+    mostrarMsg(msg, e.message, 'err');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function mostrarMsg(el, txt, tipo) {
+  el.textContent = txt;
+  el.className = `msg ${tipo}`;
+  el.style.display = 'block';
+}
+
+function mostrarSucesso(usuario, validade) {
+  document.getElementById('loginCard').style.display = 'none';
+  document.getElementById('successScreen').style.display = 'block';
+
+  const planoLabel = { standard: 'Standard', premium: 'Premium', trial: 'Trial 7 dias' }[usuario.plano] || usuario.plano;
+  const [ano, mes, dia] = usuario.licenca_validade.split('-');
+
+  document.getElementById('infoNome').textContent = usuario.nome;
+  document.getElementById('infoPlano').textContent = planoLabel;
+  document.getElementById('infoValidade').textContent = `${dia}/${mes}/${ano}`;
+
+  // Conta regressiva de 5s para entrar automaticamente
+  let seg = 5;
+  const countEl = document.getElementById('countdown');
+  countEl.textContent = `Entrando automaticamente em ${seg}s...`;
+
+  const timer = setInterval(() => {
+    seg--;
+    if (seg <= 0) {
+      clearInterval(timer);
+      abrirSistema();
+    } else {
+      countEl.textContent = `Entrando automaticamente em ${seg}s...`;
+    }
+  }, 1000);
+}
+
+function abrirSistema() {
+  window.location.href = SISTEMA_URL;
+}
+
+// Enter para logar
+document.getElementById('senha').addEventListener('keydown', e => {
+  if (e.key === 'Enter') fazerLogin();
+});
+</script>
+
+</body>
+</html>
