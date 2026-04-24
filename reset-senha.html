@@ -1,0 +1,434 @@
+!DOCTYPE html
+html lang=pt-br
+head
+meta charset=UTF-8
+meta name=viewport content=width=device-width, initial-scale=1.0
+titleRedefinir Senha — Engeselttitle
+link href=httpsfonts.googleapis.comcss2family=Synewght@400;600;700;800&family=JetBrains+Monowght@400;500&display=swap rel=stylesheet
+style
+root {
+  --yellow #FFCC00;
+  --black #0a0a0a;
+  --surface #131313;
+  --surface2 #1c1c1c;
+  --border rgba(255,204,0,0.15);
+  --text #e8e8e8;
+  --text-muted #6b6b6b;
+  --red #ff4444;
+  --green #22c55e;
+}
+
+ { margin 0; padding 0; box-sizing border-box; }
+
+body {
+  font-family 'Syne', sans-serif;
+  background var(--black);
+  color var(--text);
+  min-height 100vh;
+  display flex;
+  align-items center;
+  justify-content center;
+  overflow hidden;
+}
+
+.bg-grid {
+  position fixed; inset 0; z-index 0;
+  background-image
+    linear-gradient(rgba(255,204,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,204,0,0.04) 1px, transparent 1px);
+  background-size 40px 40px;
+  animation gridShift 20s linear infinite;
+}
+@keyframes gridShift {
+  from { background-position 0 0; }
+  to { background-position 40px 40px; }
+}
+
+.bg-glow {
+  position fixed;
+  width 600px; height 600px;
+  background radial-gradient(circle, rgba(255,204,0,0.05) 0%, transparent 70%);
+  top 50%; left 50%;
+  transform translate(-50%, -50%);
+  pointer-events none; z-index 0;
+}
+
+.card {
+  position relative; z-index 1;
+  width 100%; max-width 420px;
+  animation cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes cardIn {
+  from { opacity 0; transform translateY(20px) scale(0.97); }
+  to   { opacity 1; transform translateY(0) scale(1); }
+}
+
+.card-top {
+  background var(--yellow);
+  padding 28px 36px 24px;
+}
+
+.logo-area { display flex; align-items center; gap 12px; margin-bottom 18px; }
+
+.logo-square {
+  width 40px; height 40px;
+  background var(--black);
+  display flex; align-items center; justify-content center;
+  font-weight 800; font-size 16px; color var(--yellow);
+}
+
+.logo-name { font-size 22px; font-weight 800; color var(--black); line-height 1; }
+.logo-tag { font-size 9px; font-family 'JetBrains Mono', monospace; color rgba(0,0,0,0.5); letter-spacing 2px; margin-top 2px; }
+
+.card-title { font-size 13px; font-weight 700; color var(--black); letter-spacing 1px; text-transform uppercase; }
+.card-sub { font-size 11px; color rgba(0,0,0,0.5); font-family 'JetBrains Mono', monospace; margin-top 3px; }
+
+.card-body {
+  background var(--surface);
+  border 1px solid var(--border);
+  border-top none;
+  padding 28px 36px 32px;
+}
+
+.field { margin-bottom 16px; }
+.field label {
+  display block;
+  font-size 9px; font-family 'JetBrains Mono', monospace;
+  color var(--text-muted); letter-spacing 1.5px; text-transform uppercase;
+  margin-bottom 6px;
+}
+
+.field input {
+  width 100%; padding 12px 14px;
+  background var(--surface2);
+  border 1px solid var(--border);
+  color var(--text);
+  font-family 'JetBrains Mono', monospace; font-size 13px;
+  outline none; transition border-color 0.2s;
+}
+.field inputfocus { border-color var(--yellow); }
+
+ Força da senha 
+.strength-bar {
+  height 3px; background var(--surface2);
+  margin-top 6px; border-radius 2px; overflow hidden;
+}
+.strength-fill {
+  height 100%; width 0%;
+  transition all 0.3s; border-radius 2px;
+}
+.strength-label {
+  font-size 9px; font-family 'JetBrains Mono', monospace;
+  color var(--text-muted); margin-top 4px;
+}
+
+.btn-submit {
+  width 100%; margin-top 4px;
+  padding 14px;
+  background var(--yellow); color var(--black);
+  border none; font-family 'Syne', sans-serif;
+  font-size 12px; font-weight 800; letter-spacing 2px;
+  text-transform uppercase; cursor pointer;
+  transition all 0.2s;
+  display flex; align-items center; justify-content center; gap 10px;
+}
+.btn-submithover { background #e6b800; }
+.btn-submitdisabled { opacity 0.5; cursor not-allowed; }
+
+.spinner {
+  width 14px; height 14px;
+  border 2px solid rgba(0,0,0,0.2);
+  border-top-color var(--black);
+  border-radius 50%;
+  animation spin 0.7s linear infinite;
+  display none;
+}
+.btn-submit.loading .spinner { display block; }
+.btn-submit.loading .btn-text { display none; }
+@keyframes spin { to { transform rotate(360deg); } }
+
+.msg {
+  margin-top 14px; padding 12px 14px;
+  font-family 'JetBrains Mono', monospace; font-size 11px;
+  line-height 1.5; display none;
+}
+.msg.err { background rgba(255,68,68,0.08); border 1px solid rgba(255,68,68,0.3); color var(--red); display block; }
+.msg.ok  { background rgba(34,197,94,0.08);  border 1px solid rgba(34,197,94,0.3);  color var(--green); display block; }
+.msg.warn { background rgba(255,204,0,0.08); border 1px solid rgba(255,204,0,0.3); color var(--yellow); display block; }
+
+ Tela de erro (link inválido) 
+#erroScreen {
+  display none;
+  text-align center;
+}
+.erro-top {
+  background var(--red);
+  padding 36px;
+  display flex; flex-direction column; align-items center; gap 12px;
+}
+.erro-icon {
+  width 56px; height 56px; border-radius 50%;
+  background rgba(255,255,255,0.2);
+  display flex; align-items center; justify-content center;
+  font-size 28px;
+}
+.erro-title { font-size 18px; font-weight 800; color white; }
+.erro-sub { font-size 11px; font-family 'JetBrains Mono', monospace; color rgba(255,255,255,0.7); }
+.erro-body {
+  background var(--surface); border 1px solid var(--border); border-top none;
+  padding 24px 36px 28px;
+  font-size 12px; font-family 'JetBrains Mono', monospace;
+  color var(--text-muted); line-height 1.7; text-align left;
+}
+
+ Tela de sucesso 
+#successScreen { display none; text-align center; }
+.success-top {
+  background var(--green);
+  padding 36px;
+  display flex; flex-direction column; align-items center; gap 12px;
+}
+.success-icon {
+  width 56px; height 56px; border-radius 50%;
+  background rgba(255,255,255,0.2);
+  display flex; align-items center; justify-content center;
+  font-size 28px;
+  animation popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+@keyframes popIn {
+  from { transform scale(0); opacity 0; }
+  to { transform scale(1); opacity 1; }
+}
+.success-title { font-size 20px; font-weight 800; color white; }
+.success-sub { font-size 11px; font-family 'JetBrains Mono', monospace; color rgba(255,255,255,0.7); }
+.success-body {
+  background var(--surface); border 1px solid var(--border); border-top none;
+  padding 24px 36px 28px;
+}
+.btn-ir {
+  width 100%; padding 14px;
+  background var(--yellow); color var(--black);
+  border none; font-family 'Syne', sans-serif;
+  font-size 12px; font-weight 800; letter-spacing 2px;
+  text-transform uppercase; cursor pointer; transition all 0.2s;
+}
+.btn-irhover { background #e6b800; }
+.countdown { font-size 10px; font-family 'JetBrains Mono', monospace; color var(--text-muted); margin-top 10px; }
+
+.card-footer {
+  padding 12px 36px;
+  background var(--surface);
+  border 1px solid var(--border); border-top 1px solid rgba(255,255,255,0.04);
+  display flex; align-items center; justify-content space-between;
+}
+.footer-text { font-size 10px; font-family 'JetBrains Mono', monospace; color var(--text-muted); }
+.footer-dot { width 6px; height 6px; border-radius 50%; background var(--text-muted); animation pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity 0.3; } 50% { opacity 1; background var(--yellow); } }
+style
+head
+body
+
+div class=bg-griddiv
+div class=bg-glowdiv
+
+!-- ── FORMULÁRIO DE RESET ── --
+div class=card id=resetCard
+  div class=card-top
+    div class=logo-area
+      div class=logo-squareEdiv
+      div
+        div class=logo-nameEngeseltdiv
+        div class=logo-tagSISTEMA DE CÁLCULOdiv
+      div
+    div
+    div class=card-titleRedefinir senhadiv
+    div class=card-sub defina uma nova senha para sua contadiv
+  div
+
+  div class=card-body
+    div class=field
+      labelNova senhalabel
+      input type=password id=novaSenha placeholder=Mínimo 6 caracteres oninput=verificarForca()
+      div class=strength-bardiv class=strength-fill id=strengthFilldivdiv
+      div class=strength-label id=strengthLabelDigite uma senhadiv
+    div
+    div class=field
+      labelConfirmar nova senhalabel
+      input type=password id=confirmarSenha placeholder=Repita a senha
+    div
+    button class=btn-submit id=btnRedefinir onclick=redefinirSenha()
+      span class=spinnerspan
+      span class=btn-textREDEFINIR SENHAspan
+    button
+    div class=msg id=msgResetdiv
+  div
+
+  div class=card-footer
+    div class=footer-textRedefinição segura · Engeseltdiv
+    div class=footer-dotdiv
+  div
+div
+
+!-- ── LINK INVÁLIDO ── --
+div class=card id=erroScreen
+  div class=erro-top
+    div class=erro-icon✕div
+    div class=erro-titleLink inválidodiv
+    div class=erro-sub este link expirou ou já foi usadodiv
+  div
+  div class=erro-body
+    O link de redefinição de senha é válido por apenas strong style=color#e8e8e81 horastrong e só pode ser usado uma vez.brbr
+    Peça ao administrador para enviar um novo link de recuperação, ou tente novamente.brbr
+    a href=.index.html style=color var(--yellow); text-decoration none;← Voltar para o logina
+  div
+div
+
+!-- ── SUCESSO ── --
+div class=card id=successScreen
+  div class=success-top
+    div class=success-icon✓div
+    div class=success-titleSenha redefinida!div
+    div class=success-sub sua senha foi atualizada com sucessodiv
+  div
+  div class=success-body
+    button class=btn-ir onclick=window.location.href='.index.html'IR PARA O LOGIN →button
+    div class=countdown id=countdowndiv
+  div
+div
+
+script
+ ══════════════════════════════════════════════
+  ⚙️  MESMAS CREDENCIAIS DO login.html
+ ══════════════════════════════════════════════
+const SUPABASE_URL = 'httpsknrnhvsmtilamvdtyzcq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_2_RP52jMD-qkTPoTT_kcbA_dWqyKsWk';
+ ══════════════════════════════════════════════
+
+let tokenRecuperacao = null;
+
+ ── Ao carregar, extrai o token da URL ──
+window.addEventListener('load', () = {
+   O Supabase coloca o token no hash (#) ou como query param
+  const hash = window.location.hash;
+  const params = new URLSearchParams(hash.replace('#', ''));
+  const queryParams = new URLSearchParams(window.location.search);
+
+   Tenta pegar o access_token do hash ou da query string
+  tokenRecuperacao =
+    params.get('access_token') 
+    queryParams.get('access_token') 
+    null;
+
+  const tipo = params.get('type')  queryParams.get('type');
+  const erro = params.get('error')  queryParams.get('error');
+
+  if (erro  (!tokenRecuperacao && !hash.includes('access_token'))) {
+     Link inválido ou expirado
+    document.getElementById('resetCard').style.display = 'none';
+    document.getElementById('erroScreen').style.display = 'block';
+    return;
+  }
+
+   Token encontrado — mostra o formulário normalmente
+});
+
+ ── Indicador de força da senha ──
+function verificarForca() {
+  const senha = document.getElementById('novaSenha').value;
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+
+  let forca = 0;
+  if (senha.length = 6) forca++;
+  if (senha.length = 10) forca++;
+  if ([A-Z].test(senha)) forca++;
+  if ([0-9].test(senha)) forca++;
+  if ([^A-Za-z0-9].test(senha)) forca++;
+
+  const niveis = [
+    { pct '0%',   cor 'transparent',    txt 'Digite uma senha' },
+    { pct '25%',  cor '#ff4444',        txt 'Muito fraca' },
+    { pct '50%',  cor '#ff9900',        txt 'Fraca' },
+    { pct '75%',  cor '#FFCC00',        txt 'Média' },
+    { pct '90%',  cor '#7dcf5a',        txt 'Boa' },
+    { pct '100%', cor '#22c55e',        txt 'Forte 💪' },
+  ];
+
+  const nivel = niveis[Math.min(forca, 5)];
+  fill.style.width = nivel.pct;
+  fill.style.background = nivel.cor;
+  label.textContent = nivel.txt;
+  label.style.color = nivel.cor === 'transparent'  'var(--text-muted)'  nivel.cor;
+}
+
+ ── Redefinir senha ──
+async function redefinirSenha() {
+  const nova = document.getElementById('novaSenha').value;
+  const confirmar = document.getElementById('confirmarSenha').value;
+  const btn = document.getElementById('btnRedefinir');
+  const msg = document.getElementById('msgReset');
+
+  msg.className = 'msg'; msg.style.display = 'none';
+
+  if (!nova  nova.length  6) {
+    mostrarMsg(msg, '⚠ A senha deve ter pelo menos 6 caracteres.', 'err'); return;
+  }
+  if (nova !== confirmar) {
+    mostrarMsg(msg, '⚠ As senhas não coincidem.', 'err'); return;
+  }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+     Usa o token do link para autenticar e atualizar a senha
+    const res = await fetch(`${SUPABASE_URL}authv1user`, {
+      method 'PUT',
+      headers {
+        'apikey' SUPABASE_KEY,
+        'Authorization' `Bearer ${tokenRecuperacao}`,
+        'Content-Type' 'applicationjson'
+      },
+      body JSON.stringify({ password nova })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.message  data.error_description  'Erro ao redefinir senha');
+
+     Sucesso!
+    document.getElementById('resetCard').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+
+     Conta regressiva para o login
+    let seg = 5;
+    const countEl = document.getElementById('countdown');
+    countEl.textContent = `Redirecionando para o login em ${seg}s...`;
+    const timer = setInterval(() = {
+      seg--;
+      if (seg = 0) { clearInterval(timer); window.location.href = '.index.html'; }
+      else countEl.textContent = `Redirecionando para o login em ${seg}s...`;
+    }, 1000);
+
+  } catch(e) {
+    mostrarMsg(msg, 'Erro ' + e.message + 'nnO link pode ter expirado. Peça um novo link ao administrador.', 'err');
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function mostrarMsg(el, txt, tipo) {
+  el.textContent = txt;
+  el.className = `msg ${tipo}`;
+  el.style.display = 'block';
+}
+
+ Enter para confirmar
+document.addEventListener('keydown', e = {
+  if (e.key === 'Enter') redefinirSenha();
+});
+script
+body
+html
